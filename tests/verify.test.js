@@ -1,0 +1,12 @@
+const test=require("node:test");const assert=require("node:assert");
+const{nikValid,maskNik,levelOf,canAccess,completeCheck}=require("../src/verify");
+test("NIK invalid ditolak",()=>{assert.equal(nikValid("123").ok,false);assert.equal(nikValid("3201013201010001").ok,false)});
+test("NIK valid + masked",()=>{const v=nikValid("3201010101010001");assert.equal(v.ok,true);assert.equal(maskNik(v.nik),"3201********0001")});
+test("level naik basic->verified->pro",()=>{let s={checks:{},consents:{},history:[]};
+ completeCheck(s,"nik");assert.equal(s.level,"basic");
+ completeCheck(s,"idcard");completeCheck(s,"face");assert.equal(s.level,"verified");
+ completeCheck(s,"proof");completeCheck(s,"biometric");assert.equal(s.level,"pro")});
+test("akses app + consent revoke",()=>{let s={checks:{nik:1,idcard:1,face:1},consents:{},level:"verified"};
+ assert.equal(canAccess(s,"chainlygo").ok,true);
+ s.consents.chainlygo=false;assert.equal(canAccess(s,"chainlygo").ok,false);
+ assert.equal(canAccess({checks:{nik:1},consents:{},level:"basic"},"chainlygo").ok,false)});
